@@ -46,7 +46,7 @@ export const admin_notes = async(req, res) => {
     try {
         const {notes, booking_id: body_booking_id} = req.body;
         const booking_id = req.params.booking_id ?? body_booking_id;
-        if(!booking_id || !notes){
+        if(!booking_id || notes === undefined || notes === null){
             return res.status(400).json({success: false, message: 'Missing Info'});
         };
         const booking = await Booking.findByPk(booking_id);
@@ -158,6 +158,10 @@ export const assign_ushers_for_booking = async(req, res) => {
         const booking = await Booking.findByPk(booking_id);
         if(!booking){
             return res.status(404).json({success: false, message: 'Invalid Booking ID'});
+        };
+        const existing_assignment = await booked_usher.findOne({where: {booking_id, usher_id}});
+        if(existing_assignment){
+            return res.status(409).json({success: false, message: 'Usher is already assigned to this booking'});
         };
         const ushers = await booked_usher.findAll({where: {booking_id: booking.id}});
         if(ushers.length >= booking.ushers_required){
