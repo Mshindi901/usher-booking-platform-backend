@@ -14,7 +14,7 @@ import {authenticate, authorize} from '../../middlewares/auth.js';
 
 const router = express.Router();
 
-router.post('/auth/admin/signup', authenticate, authorize('admin'),  admin_sign_up);
+router.post('/auth/admin/signup', admin_sign_up);
 router.post('/auth/owner/signup', authenticate, authorize('admin'), owner_sign_up);
 router.post('/auth/staff/signup', authenticate, authorize('admin', 'owner'), staff_sign_up);
 router.post('/auth/signin', sign_in);
