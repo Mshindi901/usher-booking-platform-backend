@@ -14,6 +14,21 @@ export const get_current_usher = async(req, res) => {
     }
 };
 
+export const toggle_usher_activity = async(req, res) => {
+    try {
+        const {id} = req.params;
+        const usher = await Usher.findByPk(id);
+        if(!usher){
+            return res.status(404).json({success: false, message: 'No usher record found'});
+        };
+        await usher.update({is_active: !usher.is_active});
+        return res.status(200).json({success: true, message: 'Usher activity updated', data: usher});
+    } catch (error) {
+        console.error(`Error with updating usher activity ${error}`);
+        return res.status(500).json({success: false, message: 'Internal Server Error'});
+    }
+};
+
 export const get_all_ushers = async(req, res) => {
     try {
         const all_ushers = await Usher.findAll();

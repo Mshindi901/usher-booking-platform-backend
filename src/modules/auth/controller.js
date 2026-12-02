@@ -163,7 +163,7 @@ export const get_user_by_id = async(req, res) => {
         if(!id){
             return res.status(400).json({success: false, message: 'Attach Record id'});
         };
-        const user = await User.findByPk(id);
+        const user = await User.findByPk(id, {attributes: {exclude: ['password']}});
         if(!user){
             return res.status(404).json({success: false, message: 'No user Found'});
         };
