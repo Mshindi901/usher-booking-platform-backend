@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import Usher from "../ushers/models.js";
+import booked_usher from "../bookings/booking-usher-model.js";
 dotenv.config();
 
 export const admin_sign_up = async(req, res) => {
@@ -128,11 +129,11 @@ export const sign_in = async(req, res) => {
 
 export const get_all_user_by_role = async(req, res) => {
     try {
-        const {role} = req.query.q;
+        const role = req.query.role ?? req.query.q?.role;
         if(!role){
             return res.status(400).json({success: false, message: 'Provide role'});
         };
-        const users = await User.findAll({where:{role:role}});
+        const users = await User.findAll({where:{role:role}, attributes: {exclude: ['password']}});
         if(!users || users.length === 0){
             return res.status(404).json({success: false, message: 'No users Fetched'});
         };
@@ -184,14 +185,16 @@ export const update_user = async(req, res) => {
         if(!user){
             return res.status(404).json({success: false, message: 'No user Found'});
         };
-        const hashed_password = await bcrypt.hash(password, 12);
-        const updated_record = await user.update({
-            first_name,
-            last_name,
-            email,
-            phone,
-            password: hashed_password
-        });
+        const updates = Object.fromEntries(
+            Object.entries({first_name, last_name, email, phone}).filter(([, value]) => value !== undefined)
+        );
+        if(password){
+            updates.password = await bcrypt.hash(password, 12);
+        };
+        if(Object.keys(updates).length === 0){
+            return res.status(400).json({success: false, message: 'Provide fields to update'});
+        };
+        const updated_record = await user.update(updates);
         if(!updated_record){
             return res.status(500).json({success: false, message: 'Failed to update user'});
         };
@@ -211,6 +214,14 @@ export const delete_user = async(req, res) => {
         const user = await User.findByPk(id);
         if(!user){
             return res.status(404).json({success: false, message: 'No user Found'});
+        };
+        const usher = await Usher.findOne({where: {user_id: user.id}});
+        if(usher){
+            const assigned_bookings = await booked_usher.count({where: {usher_id: usher.id}});
+            if(assigned_bookings > 0){
+                return res.status(409).json({success: false, message: 'This user is assigned to bookings and cannot be deleted'});
+            };
+            await usher.destroy();
         };
         await user.destroy();
         return res.status(200).json({success: true, message: 'User Deleted'});

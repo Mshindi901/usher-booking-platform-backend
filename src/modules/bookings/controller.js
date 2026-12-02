@@ -2,6 +2,8 @@ import Booking from "./booking-model.js";
 import booked_usher from "./booking-usher-model.js";
 import Client from "./booking-client-model.js";
 
+const queryValue = (req, key) => req.query[key] ?? req.query.q?.[key];
+
 export const new_booking = async(req, res) => {
     try {
         const {client_name, phone, event_name, package_id, event_date, start_time, end_time, venue, expected_guests, expected_guest, ushers_required, special_requirements, quoted_amount} = req.body;
@@ -42,8 +44,8 @@ export const new_booking = async(req, res) => {
 
 export const admin_notes = async(req, res) => {
     try {
-        const {notes} = req.body
-        const {booking_id} = req.params;
+        const {notes, booking_id: body_booking_id} = req.body;
+        const booking_id = req.params.booking_id ?? body_booking_id;
         if(!booking_id || !notes){
             return res.status(400).json({success: false, message: 'Missing Info'});
         };
@@ -64,7 +66,7 @@ export const admin_notes = async(req, res) => {
 
 export const get_client_by_phone = async(req, res) => {
     try {
-        const {phone} = req.body;
+        const phone = req.query.phone ?? req.body.phone;
         if(!phone){
             return res.status(400).json({success: false, message: 'Provide phone number'});
         };
@@ -81,7 +83,7 @@ export const get_client_by_phone = async(req, res) => {
 
 export const get_client_bookings = async(req, res) => {
     try {
-        const {client_id} = req.query.q;
+        const client_id = queryValue(req, 'client_id');
         if(!client_id){
             return res.status(400).json({success: false, message: 'Provide Client ID'});
         };
@@ -92,13 +94,13 @@ export const get_client_bookings = async(req, res) => {
         return res.status(200).json({success: true, message: 'Fetched Bookings', data:bookings});
     } catch (error) {
         console.error(`Error with getting all the client bookings ${error}`);
-        return res.status
+        return res.status(500).json({success: false, message: 'Internal Server Error'});
     }
 };
 
 export const get_booking_by_packages = async (req, res) => {
     try {
-        const {id} = req.query.q;
+        const id = queryValue(req, 'package_id') ?? queryValue(req, 'id');
         if(!id){
             return res.status(400).json({success: false, message: 'provide package id'});
         };
@@ -115,7 +117,7 @@ export const get_booking_by_packages = async (req, res) => {
 
 export const get_booking_by_status = async(req, res) => {
     try {
-        const {status} = req.query.q;
+        const status = queryValue(req, 'status');
         if(!status){
             return res.status(400).json({success: false, message: 'Provide Status'});
         };
@@ -132,7 +134,7 @@ export const get_booking_by_status = async(req, res) => {
 
 export const get_booking_by_date = async(req, res) => {
     try {
-        const {date} = req.query.q;
+        const date = queryValue(req, 'date');
         if(!date){
             return res.status(400).json({success: false, message: 'Provide Date'});
         };
@@ -140,7 +142,7 @@ export const get_booking_by_date = async(req, res) => {
         if(!bookings || bookings.length === 0){
             return res.status(404).json({success: false, message: 'No bookings Fetched'});
         };
-        return res.status(200).json({success: true, message: 'Bookings Fetched', data: date});
+        return res.status(200).json({success: true, message: 'Bookings Fetched', data: bookings});
     } catch(error){
         console.error(`Error with getting bookings by date ${error}`);
         return res.status(500).json({success: false, message: 'Internal Server Error'});

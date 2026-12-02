@@ -33,15 +33,19 @@ export const get_all_ushers = async(req, res) => {
 
 export const get_ushers_by_active = async(req, res) => {
     try {
-        const {active} = req.query.q;
-        if(!active){
+        const active = req.query.active ?? req.query.q?.active;
+        if(active !== 'true' && active !== 'false'){
             return res.status(400).json({success: false, message: 'Provide active status'});
         };
-        const all_ushers = await Usher.findAll({where: {is_active: active}});
+        const all_ushers = await Usher.findAll({where: {is_active: active === 'true'}});
         if(!all_ushers || all_ushers.length === 0){
             return res.status(404).json({success: false, message: 'no ushers fetched'});
         };
-        return res.status(200).json({success: true, message: 'Ushers Fetched', data: all_ushers});
+        const ushers = await Promise.all(all_ushers.map(async (usher) => {
+            const user = await User.findByPk(usher.user_id, {attributes: ['id', 'first_name', 'last_name', 'email', 'phone']});
+            return {...usher.toJSON(), user: user?.toJSON() ?? null};
+        }));
+        return res.status(200).json({success: true, message: 'Ushers Fetched', data: ushers});
     } catch (error) {
         console.error(`Error with getting ushers by active ${error}`);
         return res.status(500).json({success: false, message: 'Internal Server Error'});
