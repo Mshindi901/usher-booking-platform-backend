@@ -74,7 +74,7 @@ export const toggle_package_activity = async(req, res) => {
         if(!service){
             return res.status(404).json({success: false, message: 'No Package Found'});
         };
-        const updated_package = await service.update({status: !service.is_active});
+        const updated_package = await service.update({is_active: !service.is_active});
         if(!updated_package){
             return res.status(500).json({success: false, message: 'Failed to update Package Status'});
         };

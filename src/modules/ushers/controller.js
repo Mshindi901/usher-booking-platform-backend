@@ -1,4 +1,18 @@
 import Usher from "./models.js";
+import User from "../auth/model.js";
+
+export const get_current_usher = async(req, res) => {
+    try {
+        const usher = await Usher.findOne({where: {user_id: req.user.id}});
+        if(!usher){
+            return res.status(404).json({success: false, message: 'No usher record found'});
+        };
+        return res.status(200).json({success: true, message: 'Usher Fetched', data: usher});
+    } catch (error) {
+        console.error(`Error with getting current usher ${error}`);
+        return res.status(500).json({success: false, message: 'Internal Server Error'});
+    }
+};
 
 export const get_all_ushers = async(req, res) => {
     try {
@@ -6,7 +20,11 @@ export const get_all_ushers = async(req, res) => {
         if(!all_ushers || all_ushers.length === 0){
             return res.status(404).json({success: false, message: 'No Ushers Fetched'});
         };
-        return res.status(200).json({success: true, message: 'Ushers Fetched', data: all_ushers})
+        const ushers = await Promise.all(all_ushers.map(async (usher) => {
+            const user = await User.findByPk(usher.user_id, {attributes: ['id', 'first_name', 'last_name', 'email', 'phone']});
+            return {...usher.toJSON(), user: user?.toJSON() ?? null};
+        }));
+        return res.status(200).json({success: true, message: 'Ushers Fetched', data: ushers})
     } catch (error) {
         console.error(`Error with getting all the ushers ${error}`);
         return res.status(500).json({success: false, message: 'Internal Server Error'});

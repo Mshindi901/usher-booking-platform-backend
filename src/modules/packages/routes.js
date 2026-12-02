@@ -13,7 +13,7 @@ import {authenticate, authorize} from '../../middlewares/auth.js';
 const router = express.Router();
 
 router.post('/services', authenticate, authorize('owner'), new_package);
-router.get('/services', authenticate, authorize('owner'), get_all_packages);
+router.get('/services', get_all_packages);
 router.get('/services/activity', authenticate, authorize('owner'), get_package_by_activity);
 router.get('/service/:id', authenticate, authorize('owner'), get_package_by_id);
 router.put('/services/activity/:id', authenticate, authorize('owner'), toggle_package_activity);

@@ -4,12 +4,16 @@ import Client from "./booking-client-model.js";
 
 export const new_booking = async(req, res) => {
     try {
-        const {client_name, phone, event_name, package_id, event_date, start_time, end_time, venue, expected_guest, ushers_required, special_requirements, quoted_amount} = req.body;
-        if(!client_name || !phone || !event_name || !event_date || !package_id || !start_time || !end_time || !venue || !expected_guest || !ushers_required || !special_requirements || !quoted_amount){
+        const {client_name, phone, event_name, package_id, event_date, start_time, end_time, venue, expected_guests, expected_guest, ushers_required, special_requirements, quoted_amount} = req.body;
+        const guest_count = expected_guests ?? expected_guest;
+        if(!client_name || !phone || !event_name || !event_date || !package_id || !start_time || !end_time || !venue || !guest_count || !ushers_required || quoted_amount == null){
             return res.status(400).json({success: false, message: 'Missing Info'});
         };
         //save client info
-        const new_client = await Client.create({name: client_name, phone: phone});
+        const [new_client] = await Client.findOrCreate({
+            where: {phone},
+            defaults: {name: client_name, phone}
+        });
         if(!new_client){
             return res.status(500).json({success: false, message: 'Failed to add client'});
         };
@@ -21,8 +25,9 @@ export const new_booking = async(req, res) => {
             start_time,
             end_time,
             venue,
-            expected_guest,
+            expected_guests: guest_count,
             ushers_required,
+            special_requirements: special_requirements || null,
             quoted_amount
         });
         if(!new_bookings){
@@ -145,15 +150,15 @@ export const get_booking_by_date = async(req, res) => {
 export const assign_ushers_for_booking = async(req, res) => {
     try {
         const {booking_id, usher_id} = req.params;
-        if(!booking_id || usher_id){
+        if(!booking_id || !usher_id){
             return res.status(400).json({success: false, message: 'Missing Info'});
         };
-        const booking = await Booking.findByPk(id);
+        const booking = await Booking.findByPk(booking_id);
         if(!booking){
             return res.status(404).json({success: false, message: 'Invalid Booking ID'});
         };
         const ushers = await booked_usher.findAll({where: {booking_id: booking.id}});
-        if(ushers.length === booking.ushers_required){
+        if(ushers.length >= booking.ushers_required){
             return res.status(400).json({success: false, message: 'Booking has Enough ushers'});
         };
         const assign_usher = await booked_usher.create({booking_id: booking_id, usher_id: usher_id});
@@ -223,7 +228,6 @@ export const get_ushers_booking = async(req, res) => {
                 throw new Error('A booking Id is Invalid');
                 break
             };
-            continue
             bookings_info.push(info);
         };
         if(bookings_info.length === 0){

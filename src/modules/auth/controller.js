@@ -36,7 +36,7 @@ export const admin_sign_up = async(req, res) => {
 
 export const owner_sign_up = async(req, res) => {
     try {
-        const {role} = req.user.role;
+        const {role} = req.user;
         if(!role || role!== "admin"){
             return res.status(403).json({success: false, message: 'Unauthorized'});
         };
@@ -69,8 +69,8 @@ export const owner_sign_up = async(req, res) => {
 
 export const staff_sign_up = async(req, res) => {
     try {
-        const {role} = req.user.role;
-        if(!role || role!== "owner"){
+        const {role} = req.user;
+        if(!role || !["admin", "owner"].includes(role)){
             return res.status(403).json({success: false, message: 'Unauthorized'});
         };
         const {first_name, last_name, email, phone, password} = req.body;
@@ -88,7 +88,7 @@ export const staff_sign_up = async(req, res) => {
             email,
             phone,
             password: hashed_password,
-            role: 'owner'
+            role: 'staff'
         });
         if(!new_staff){
             return res.status(500).json({success: false, message: 'Failed to add staff record to Database'});
@@ -145,7 +145,7 @@ export const get_all_user_by_role = async(req, res) => {
 
 export const get_all_users = async(req, res) => {
     try {
-        const users = await User.findAll();
+        const users = await User.findAll({attributes: {exclude: ['password']}});
         if(!users || users.length === 0){
             return res.status(404).json({success: false, message: 'No users Fetched'});
         };
