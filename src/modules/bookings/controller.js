@@ -3,6 +3,7 @@ import booked_usher from "./booking-usher-model.js";
 import Client from "./booking-client-model.js";
 
 const queryValue = (req, key) => req.query[key] ?? req.query.q?.[key];
+const includeClient = {model: Client, as: 'client', attributes: ['name', 'phone']};
 
 export const new_booking = async(req, res) => {
     try {
@@ -87,7 +88,7 @@ export const get_client_bookings = async(req, res) => {
         if(!client_id){
             return res.status(400).json({success: false, message: 'Provide Client ID'});
         };
-        const bookings = await Booking.findAll({where: {client_id: client_id}});
+        const bookings = await Booking.findAll({where: {client_id: client_id}, include: [includeClient]});
         if(!bookings || bookings.length === 0){
             return res.status(404).json({success: false, message: 'No Bookings'});
         };
@@ -104,7 +105,7 @@ export const get_booking_by_packages = async (req, res) => {
         if(!id){
             return res.status(400).json({success: false, message: 'provide package id'});
         };
-        const bookings = await Booking.findAll({where: {package_id: id}});
+        const bookings = await Booking.findAll({where: {package_id: id}, include: [includeClient]});
         if(!bookings || bookings.length === 0){
             return res.status(404).json({success: false, message: 'No bookings'});
         };
@@ -121,7 +122,7 @@ export const get_booking_by_status = async(req, res) => {
         if(!status){
             return res.status(400).json({success: false, message: 'Provide Status'});
         };
-        const bookings = await Booking.findAll({where: {status: status}});
+        const bookings = await Booking.findAll({where: {status: status}, include: [includeClient]});
         if(!bookings || bookings.length === 0){
             return res.status(404).json({success: false, message: 'No bookings Fetched'});
         };
@@ -138,7 +139,7 @@ export const get_booking_by_date = async(req, res) => {
         if(!date){
             return res.status(400).json({success: false, message: 'Provide Date'});
         };
-        const bookings = await Booking.findAll({where: {event_date: date}});
+        const bookings = await Booking.findAll({where: {event_date: date}, include: [includeClient]});
         if(!bookings || bookings.length === 0){
             return res.status(404).json({success: false, message: 'No bookings Fetched'});
         };
@@ -180,20 +181,38 @@ export const assign_ushers_for_booking = async(req, res) => {
 
 export const toggle_booking_status = async (req, res) => {
     try {
-        const {status} = req.body;
-        const{id} = req.params;
+        const {status, quoted_amount} = req.body;
+        const {id} = req.params;
         if(!id){
             return res.status(400).json({success: false, message: 'Missing Info'});
+        };
+        const updates = {};
+        if(status !== undefined){
+            const allowed_statuses = ['pending', 'under_review', 'quoted', 'confirmed', 'cancelled', 'rejected', 'completed'];
+            if(!allowed_statuses.includes(status)){
+                return res.status(400).json({success: false, message: 'Invalid booking status'});
+            };
+            updates.status = status;
+        };
+        if(quoted_amount !== undefined){
+            const amount = Number(quoted_amount);
+            if((typeof quoted_amount !== 'number' && typeof quoted_amount !== 'string') || String(quoted_amount).trim() === '' || !Number.isFinite(amount) || amount < 0){
+                return res.status(400).json({success: false, message: 'Quoted amount must be a non-negative number'});
+            };
+            updates.quoted_amount = amount;
+        };
+        if(Object.keys(updates).length === 0){
+            return res.status(400).json({success: false, message: 'Provide a status or quoted amount to update'});
         };
         const booking = await Booking.findByPk(id);
         if(!booking){
             return res.status(404).json({success: false, message: "Invalid Booking ID"});
         };
-        const updated_booking = await booking.update({status: status});
+        const updated_booking = await booking.update(updates);
         if(!updated_booking){
-            return res.status(500).json({success: false, message: 'Failed to update booking status'});
+            return res.status(500).json({success: false, message: 'Failed to update booking'});
         };
-        return res.status(200).json({success: true, message: "Status updated"});
+        return res.status(200).json({success: true, message: "Booking updated"});
     } catch (error) {
         console.error(`Error with toggling a booking status ${error}`);
         return res.status(500).json({success: false, message: 'Internal Server Error'});

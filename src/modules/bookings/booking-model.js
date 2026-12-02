@@ -1,5 +1,6 @@
 import { sequelize } from "../../config/db-config.js";
 import { DataTypes } from "sequelize";
+import Client from "./booking-client-model.js";
 
 const Booking = sequelize.define('bookings',{
     id: {
@@ -70,5 +71,7 @@ const Booking = sequelize.define('bookings',{
         allowNull: true
     }
 },{timestamps: true});
+
+Booking.belongsTo(Client, {foreignKey: 'client_id', as: 'client'});
 
 export default Booking;
