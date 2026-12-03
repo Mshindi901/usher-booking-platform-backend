@@ -4,7 +4,8 @@ export const new_platform_settings = async (req, res) => {
     try {
         const {
             banner_text, 
-            hero_section, 
+            hero_section,
+            about_us, 
             primary_color, 
             secondary_color, 
             accent_colors, 
@@ -13,7 +14,7 @@ export const new_platform_settings = async (req, res) => {
             headline_text_size, 
             primary_text_size
         } = req.body;
-        if(!banner_text || !hero_section || !primary_color || !secondary_color || !accent_colors){
+        if(!banner_text || !hero_section || !primary_color || !secondary_color || !accent_colors || !about_us){
             return res.status(400).json({success: false, message: 'Missing Important Info'});
         };
         const settings = await Platform.findAll();
@@ -23,6 +24,7 @@ export const new_platform_settings = async (req, res) => {
         const setting = await Platform.create({
             banner_text,
             hero_section,
+            about_us,
             primary_color,
             secondary_color,
             accent_colors,
