@@ -36,7 +36,7 @@ export const new_platform_settings = async (req, res) => {
         };
         return res.status(201).json({success: true, message: "Settings Created"});
     } catch (error) {
-        console.error(`Error with creating new platform settings`);
+        console.error(`Error with creating new platform settings ${error}`);
         return res.status(500).json({success: false, message: 'Internal Server Error'});
     }
 };
