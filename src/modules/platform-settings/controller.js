@@ -13,7 +13,7 @@ export const new_platform_settings = async (req, res) => {
             headline_text_size, 
             primary_text_size
         } = req.body;
-        if(!banner_text || !hero_section || !primary_color || !secondary_color || !accent_color){
+        if(!banner_text || !hero_section || !primary_color || !secondary_color || !accent_colors){
             return res.status(400).json({success: false, message: 'Missing Important Info'});
         };
         const settings = await Platform.findAll();
