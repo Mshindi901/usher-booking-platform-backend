@@ -6,6 +6,7 @@ import userRoutes from './src/modules/auth/routes.js';
 import servicesRoutes from './src/modules/packages/routes.js';
 import usherRoutes from './src/modules/ushers/routes.js';
 import bookingRoutes from './src/modules/bookings/routes.js';
+import platformRoutes from './src/modules/platform-settings/routes.js';
 dotenv.config();
 
 const app = express();
@@ -26,6 +27,7 @@ app.use('/api', userRoutes);
 app.use('/api', servicesRoutes);
 app.use('/api', usherRoutes);
 app.use('/api', bookingRoutes);
+app.use('/api', platformRoutes);
 
 app.listen(process.env.PORT, async() => {
     await connectDB();
