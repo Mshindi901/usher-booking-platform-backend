@@ -9,9 +9,9 @@ import {authenticate, authorize} from '../../middlewares/auth.js';
 
 const router = express.Router();
 
-
+router.post('/platform-setting', authenticate, authorize('owner', 'admin'), new_platform_settings);
 router.put('/platform-setting/:id', authenticate, authorize('owner'), update_platform_settings);
 router.get('/platform-setting', get_platform_settings);
-router.put('/platform-setting/status/:id', authenticate, authorize('admin'), toggle_status);
+router.put('/platform-setting/status/:id', authenticate, authorize('admin', 'owner'), toggle_status);
 
 export default router;
