@@ -51,10 +51,11 @@ export const update_platform_settings = async (req, res) => {
         };
         const {
             banner_text, 
-            hero_section, 
+            hero_section,
+            about_us, 
             primary_color, 
             secondary_color, 
-            accent_color, 
+            accent_colors, 
             button_color, 
             nav_bar_color, 
             headline_text_size, 
@@ -69,10 +70,11 @@ export const update_platform_settings = async (req, res) => {
         };
         const updated_setting = await setting.update({
             banner_text, 
-            hero_section, 
+            hero_section,
+            about_us, 
             primary_color, 
             secondary_color, 
-            accent_color, 
+            accent_colors, 
             button_color, 
             nav_bar_color, 
             headline_text_size, 

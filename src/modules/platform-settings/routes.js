@@ -9,7 +9,7 @@ import {authenticate, authorize} from '../../middlewares/auth.js';
 
 const router = express.Router();
 
-router.post('/platform-setting', new_platform_settings);
+
 router.put('/platform-setting/:id', authenticate, authorize('owner'), update_platform_settings);
 router.get('/platform-setting', get_platform_settings);
 router.put('/platform-setting/status/:id', authenticate, authorize('admin'), toggle_status);
